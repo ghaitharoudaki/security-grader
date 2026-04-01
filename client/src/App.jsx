@@ -26,7 +26,7 @@ export default function App() {
     setError(null);
 
     try {
-      const res = await fetch("http://localhost:3001/api/grade", {
+      const res = await fetch("https://security-grader-server.up.railway.app/api/grade", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url }),
