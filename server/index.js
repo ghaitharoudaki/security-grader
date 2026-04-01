@@ -6,37 +6,42 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// The security headers we check and how to grade them
 const HEADERS = {
   'strict-transport-security': {
     name: 'Strict-Transport-Security (HSTS)',
     description: 'Forces browsers to use HTTPS only.',
     score: 20,
+    fix: 'Strict-Transport-Security: max-age=31536000; includeSubDomains; preload',
   },
   'content-security-policy': {
     name: 'Content-Security-Policy (CSP)',
     description: 'Controls which resources the browser is allowed to load.',
     score: 25,
+    fix: "Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self';",
   },
   'x-frame-options': {
     name: 'X-Frame-Options',
     description: 'Prevents your site from being embedded in iframes (clickjacking).',
     score: 15,
+    fix: 'X-Frame-Options: DENY',
   },
   'x-content-type-options': {
     name: 'X-Content-Type-Options',
     description: 'Stops browsers from guessing the file type (MIME sniffing).',
     score: 15,
+    fix: 'X-Content-Type-Options: nosniff',
   },
   'referrer-policy': {
     name: 'Referrer-Policy',
     description: 'Controls how much referrer info is sent with requests.',
     score: 10,
+    fix: 'Referrer-Policy: strict-origin-when-cross-origin',
   },
   'permissions-policy': {
     name: 'Permissions-Policy',
     description: 'Controls access to browser features like camera and microphone.',
     score: 15,
+    fix: 'Permissions-Policy: camera=(), microphone=(), geolocation=()',
   },
 };
 
@@ -54,7 +59,6 @@ app.post('/api/grade', async (req, res) => {
 
   if (!url) return res.status(400).json({ error: 'URL is required' });
 
-  // Add https:// if missing
   if (!url.startsWith('http://') && !url.startsWith('https://')) {
     url = 'https://' + url;
   }
@@ -62,7 +66,7 @@ app.post('/api/grade', async (req, res) => {
   try {
     const response = await axios.get(url, {
       timeout: 8000,
-      validateStatus: () => true, // don't throw on 4xx/5xx
+      validateStatus: () => true,
     });
 
     const receivedHeaders = response.headers;
@@ -79,6 +83,7 @@ app.post('/api/grade', async (req, res) => {
         description: info.description,
         present,
         value,
+        fix: info.fix,
         points: present ? info.score : 0,
         maxPoints: info.score,
       });
