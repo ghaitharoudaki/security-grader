@@ -1,0 +1,99 @@
+const express = require('express');
+const cors = require('cors');
+const axios = require('axios');
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+// The security headers we check and how to grade them
+const HEADERS = {
+  'strict-transport-security': {
+    name: 'Strict-Transport-Security (HSTS)',
+    description: 'Forces browsers to use HTTPS only.',
+    score: 20,
+  },
+  'content-security-policy': {
+    name: 'Content-Security-Policy (CSP)',
+    description: 'Controls which resources the browser is allowed to load.',
+    score: 25,
+  },
+  'x-frame-options': {
+    name: 'X-Frame-Options',
+    description: 'Prevents your site from being embedded in iframes (clickjacking).',
+    score: 15,
+  },
+  'x-content-type-options': {
+    name: 'X-Content-Type-Options',
+    description: 'Stops browsers from guessing the file type (MIME sniffing).',
+    score: 15,
+  },
+  'referrer-policy': {
+    name: 'Referrer-Policy',
+    description: 'Controls how much referrer info is sent with requests.',
+    score: 10,
+  },
+  'permissions-policy': {
+    name: 'Permissions-Policy',
+    description: 'Controls access to browser features like camera and microphone.',
+    score: 15,
+  },
+};
+
+function getLetterGrade(score) {
+  if (score >= 90) return 'A+';
+  if (score >= 80) return 'A';
+  if (score >= 70) return 'B';
+  if (score >= 55) return 'C';
+  if (score >= 40) return 'D';
+  return 'F';
+}
+
+app.post('/api/grade', async (req, res) => {
+  let { url } = req.body;
+
+  if (!url) return res.status(400).json({ error: 'URL is required' });
+
+  // Add https:// if missing
+  if (!url.startsWith('http://') && !url.startsWith('https://')) {
+    url = 'https://' + url;
+  }
+
+  try {
+    const response = await axios.get(url, {
+      timeout: 8000,
+      validateStatus: () => true, // don't throw on 4xx/5xx
+    });
+
+    const receivedHeaders = response.headers;
+    let totalScore = 0;
+    const results = [];
+
+    for (const [key, info] of Object.entries(HEADERS)) {
+      const present = key in receivedHeaders;
+      const value = receivedHeaders[key] || null;
+      if (present) totalScore += info.score;
+
+      results.push({
+        header: info.name,
+        description: info.description,
+        present,
+        value,
+        points: present ? info.score : 0,
+        maxPoints: info.score,
+      });
+    }
+
+    res.json({
+      url,
+      grade: getLetterGrade(totalScore),
+      score: totalScore,
+      results,
+    });
+
+  } catch (err) {
+    res.status(500).json({ error: 'Could not reach that URL. Is it valid and public?' });
+  }
+});
+
+app.listen(3001, () => console.log('Server running on http://localhost:3001'));
