@@ -122,7 +122,7 @@ security-grader/
 ## 👤 Author
 
 **Ghaith Aroudaki**
-- LinkedIn: [linkedin.com/in/ghaitharoudaki](www.linkedin.com/in/ghaith-aroudaki)
+- LinkedIn: [linkedin.com/in/ghaitharoudaki](https://linkedin.com/in/ghaith-aroudaki)
 - GitHub: [@ghaitharoudaki](https://github.com/ghaitharoudaki)
 
 ---
