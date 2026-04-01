@@ -7,6 +7,9 @@ const FAMOUS_SITES = [
   { label: "twitter.com", url: "twitter.com" },
   { label: "reddit.com", url: "reddit.com" },
   { label: "github.com", url: "github.com" },
+  { label: "facebook.com", url: "facebook.com" },
+  { label: "amazon.com", url: "amazon.com" },
+  { label: "netflix.com", url: "netflix.com" },
 ];
 
 const gradeColor = (grade) => {
