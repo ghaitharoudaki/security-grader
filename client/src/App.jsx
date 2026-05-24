@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 
-const API_URL = "https://security-grader-server.up.railway.app/api/grade";
+const API_URL = "https://security-grader-9yf2.vercel.app/api/grade";
 
 const FAMOUS_SITES = [
   { label: "google.com", url: "google.com" },
